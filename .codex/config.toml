@@ -13,7 +13,11 @@ approval_policy = "on-request"
 default_permissions = "proyecto"
 
 [permissions.proyecto.filesystem]
-":minimal" = "read"
+# El sandbox "elevated" de Windows exige lectura de :root (con ":minimal" no arranca).
+# Los "deny" de los .env de abajo siguen aplicándose: gana la regla más específica.
+":root" = "read"
+# Limita la expansión de los patrones "**" (Windows/Linux no los soportan sin límite).
+glob_scan_max_depth = 4
 
 [permissions.proyecto.filesystem.":workspace_roots"]
 "." = "write"

@@ -1,6 +1,6 @@
-# {{NOMBRE_PROYECTO}}
+# aduanas
 
-{{DESCRIPCION}}
+Proyecto de formación de aduanas.
 
 Proyecto pequeño. La prioridad es **funcionar pronto y ser fácil de cambiar**, no ser elegante ni escalar.
 
