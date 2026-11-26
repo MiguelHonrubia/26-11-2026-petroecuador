@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}{{ app_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/pico.classless.min.css">
+  <script src="/static/htmx.min.js" defer></script>
+</head>
+<body>
+  <header>
+    <nav>
+      <ul>
+        <li><strong><a href="/">{{ app_name }}</a></strong></li>
+      </ul>
+      <ul>
+        {# Añade aquí un <li><a href="/<feature>">…</a></li> por funcionalidad #}
+        {% block menu %}{% endblock %}
+        <li><a href="/docs">API</a></li>
+      </ul>
+    </nav>
+  </header>
+  <main>
+    {% block contenido %}{% endblock %}
+  </main>
+  <footer>
+    <small>{{ app_name }}</small>
+  </footer>
+</body>
+</html>

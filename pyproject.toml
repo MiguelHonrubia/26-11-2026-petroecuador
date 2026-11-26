@@ -1,0 +1,45 @@
+[project]
+name = "nuevo-proyecto"
+version = "0.1.0"
+description = "Descripción del proyecto"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "pydantic-settings",
+    "jinja2",            # plantillas HTML de las páginas
+    "python-multipart",  # formularios HTML (Form) en FastAPI
+]
+
+[dependency-groups]
+dev = [
+    # httpx2: sucesor de httpx mantenido por Pydantic; es el que recomienda Starlette
+    # para el TestClient de FastAPI (con httpx funciona, pero avisa de deprecación).
+    # https://httpx2.pydantic.dev
+    "httpx2",
+    "pytest",
+    "pytest-cov",
+    "ruff",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# S = reglas de seguridad (flake8-bandit): SQL concatenado, secretos en el código, llamadas peligrosas…
+select = ["E", "F", "I", "UP", "B", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # en los tests, assert es lo normal
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true

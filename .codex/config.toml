@@ -1,0 +1,24 @@
+# Permisos del agente para Codex (equivalente a .claude/settings.json).
+# Codex solo carga este fichero (y .codex/rules/) si el proyecto es de confianza:
+# acepta "trust" al abrirlo por primera vez.
+# Docs: https://developers.openai.com/codex/config-reference
+
+# Pide aprobación cuando el agente quiera salir del sandbox (instalar, red, push…).
+approval_policy = "on-request"
+
+# Perfil de permisos (beta): el sandbox deja escribir en el proyecto, pero niega
+# leer y escribir los .env a nivel de sistema operativo, no solo por nombre de comando.
+# No añadas sandbox_mode aquí ni en ~/.codex/config.toml: si aparece, Codex ignora
+# este perfil (son excluyentes).
+default_permissions = "proyecto"
+
+[permissions.proyecto.filesystem]
+":minimal" = "read"
+
+[permissions.proyecto.filesystem.":workspace_roots"]
+"." = "write"
+".env" = "deny"
+"**/.env" = "deny"
+"**/.env.local" = "deny"
+"**/.env.*.local" = "deny"
+"**/.env.production" = "deny"

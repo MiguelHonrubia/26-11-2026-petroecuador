@@ -1,0 +1,64 @@
+# Reglas de comandos para Codex (equivalente a allow/ask/deny de .claude/settings.json).
+# La coincidencia es por prefijo exacto de argumentos. Comprobar una regla:
+#   codex execpolicy check --pretty --rules .codex/rules/proyecto.rules -- git push origin main
+# Docs: https://developers.openai.com/codex/rules
+
+# --- Pedir permiso antes de instalar paquetes, publicar o salir a internet ---
+prefix_rule(
+    pattern = ["uv", "add"],
+    decision = "prompt",
+    justification = "Cada dependencia nueva se justifica en la propuesta y la aprueba el humano.",
+    match = ["uv add httpx"],
+)
+prefix_rule(
+    pattern = ["uv", "pip", "install"],
+    decision = "prompt",
+    justification = "Usa `uv add` y pide permiso al humano.",
+)
+prefix_rule(
+    pattern = [["pip", "pip3"], "install"],
+    decision = "prompt",
+    justification = "Usa `uv add` y pide permiso al humano.",
+)
+prefix_rule(
+    pattern = ["npm", "install"],
+    decision = "prompt",
+    justification = "Instalar paquetes requiere permiso del humano.",
+)
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "prompt",
+    justification = "Publicar en el remoto requiere permiso del humano.",
+    match = ["git push origin main"],
+)
+prefix_rule(
+    pattern = [["curl", "wget", "Invoke-WebRequest", "iwr"]],
+    decision = "prompt",
+    justification = "Salir a internet requiere permiso del humano.",
+)
+
+# --- Prohibido ---
+prefix_rule(
+    pattern = ["git", "push", ["--force", "-f", "--force-with-lease"]],
+    decision = "forbidden",
+    justification = "Nunca se reescribe el historial remoto desde el agente.",
+    match = ["git push --force origin main"],
+)
+prefix_rule(
+    pattern = ["rm", ["-rf", "-fr", "-r"]],
+    decision = "forbidden",
+    justification = "Nada de borrados en masa: borra ficheros concretos.",
+)
+prefix_rule(
+    pattern = ["sudo"],
+    decision = "forbidden",
+    justification = "El agente no usa privilegios de administrador.",
+)
+# Segunda capa para .env: el sandbox (perfil en config.toml) ya niega leerlo.
+prefix_rule(
+    pattern = [["cat", "type", "head", "tail", "less", "more", "Get-Content", "gc"], [".env", "./.env", ".\\.env"]],
+    decision = "forbidden",
+    justification = "Los secretos de .env no se leen desde el agente. Documenta variables en .env.example.",
+    match = ["cat .env", "Get-Content .env"],
+    not_match = ["cat .env.example"],
+)

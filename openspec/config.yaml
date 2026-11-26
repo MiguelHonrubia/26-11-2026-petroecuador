@@ -1,0 +1,29 @@
+schema: spec-driven
+
+context: |
+  Language: es
+  All artifacts must be written in es.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  Proyecto pequeño en Python (FastAPI + uv). Prioridad: funcionar pronto y ser fácil de cambiar.
+  Las reglas del proyecto están en AGENTS.md y se aplican a todos los artefactos.
+  Evita la sobreingeniería: lo mínimo que cumple el objetivo.
+
+rules:
+  proposal:
+    - Máximo 300 palabras
+    - Incluye siempre una sección "Fuera de alcance"
+    - Si añade dependencias, justifica cada una en una línea e indica su web oficial
+  design:
+    - Máximo 200 palabras
+    - Si no hay ninguna decisión técnica relevante, dilo en una línea y no inventes arquitectura
+  tasks:
+    - Máximo 10 tareas; si salen más, el cambio es demasiado grande y hay que partirlo
+    - Cada tarea debe poder verificarse con un test o comprobándolo a mano
+    - Cada tarea que añade lógica incluye sus tests (unitarios en tests/unit, endpoints en tests/integration)
+    - La última tarea es siempre ejecutar Comprobar, cobertura y, si cambian dependencias, Auditar dependencias (AGENTS.md)
+
+operations:
+  apply:
+    guidance:
+      - Implementa las tareas en orden, una cada vez
+      - Tras cada tarea ejecuta el comando Comprobar de AGENTS.md y corrige antes de seguir
