@@ -1,7 +1,7 @@
 [project]
-name = "aduanas"
+name = "nuevo-proyecto"
 version = "0.1.0"
-description = "Proyecto de formación de aduanas"
+description = "Descripción del proyecto"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi",

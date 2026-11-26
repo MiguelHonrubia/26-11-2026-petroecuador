@@ -1,6 +1,6 @@
-# aduanas
+# {{NOMBRE_PROYECTO}}
 
-Proyecto de formación de aduanas.
+{{DESCRIPCION}}
 
 Proyecto pequeño. La prioridad es **funcionar pronto y ser fácil de cambiar**, no ser elegante ni escalar.
 
@@ -18,7 +18,7 @@ Proyecto pequeño. La prioridad es **funcionar pronto y ser fácil de cambiar**,
 |---|---|
 | Instalar dependencias | `uv sync` |
 | Arrancar en local | `uv run python -m uvicorn app.main:app --reload` y abre http://localhost:8000 |
-| Comprobar (lint con reglas de seguridad + formato + tests) | `uv run ruff check . && uv run ruff format --check . && uv run pytest` |
+| Comprobar (lint con reglas de seguridad + formato + tests) | `uv run ruff check . && uv run ruff format --check . && uv run python -m pytest` |
 | Ver cobertura (unitarios, integración y total) | `uv run python scripts/cobertura.py` |
 | Auditar dependencias (vulnerabilidades conocidas) | `uv run --with pip-audit python -m pip_audit` |
 | Formatear | `uv run ruff format . && uv run ruff check --fix .` |
@@ -91,6 +91,7 @@ Correcciones triviales (erratas, renombrados, ajustes de estilo) se pueden hacer
 ## Nunca
 
 - Commitear `.env`, claves o tokens. Los secretos van en `.env`; las variables nuevas se documentan en `.env.example`.
+- Leer, crear, copiar o editar `.env`. Lo crea y lo mantiene el humano: si hace falta una variable nueva, documéntala en `.env.example` y pídele que la añada.
 - Editar `uv.lock` a mano.
 - Desactivar o saltarse tests o reglas de ruff para que algo pase. Un `# noqa: S…` solo con un comentario que explique por qué es seguro.
 - Construir SQL concatenando texto. Siempre consultas con parámetros.
@@ -106,6 +107,7 @@ Correcciones triviales (erratas, renombrados, ajustes de estilo) se pueden hacer
 - **Permisos del agente:** impiden leer o editar `.env`, borrar en masa y usar `sudo`, y piden permiso para instalar paquetes, hacer `git push` o salir a internet.
   - Claude Code: `.claude/settings.json` y el hook `.claude/hooks/proteger_env.py`, que bloquea cualquier herramienta o comando que mencione un `.env` (salvo `.env.example`). Tests en `tests/unit/test_proteger_env.py`.
   - Codex: `.codex/config.toml` (sandbox que deniega los `.env` a nivel de sistema) y `.codex/rules/proyecto.rules`. Solo se aplican si el proyecto es de confianza.
+    - **uv y openspec dentro del sandbox de Codex:** el sandbox solo deja escribir en el proyecto y no tiene red. Por eso `uv sync`, `uv run` y `openspec` pueden fallar con "acceso denegado" (escriben en su caché, sus Pythons o su configuración, fuera del proyecto) o con errores de conexión. Si pasa, vuelve a lanzar el mismo comando pidiendo aprobación para ejecutarlo fuera del sandbox, y explica al humano por qué. No cambies `UV_CACHE_DIR`, no muevas la caché al proyecto, no uses `--offline` y no edites `.codex/` para esquivarlo.
   - Con otra herramienta de código, configura un equivalente.
   - Si un bloqueo te impide avanzar, no lo rodees: para y pregunta al humano.
 - **Contenedor:** la imagen se ejecuta con un usuario sin privilegios, nunca como root.

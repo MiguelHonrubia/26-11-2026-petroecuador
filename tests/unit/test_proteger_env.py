@@ -25,6 +25,9 @@ motivo_bloqueo = proteger_env.motivo_bloqueo
         "cat config/.env.production",
         "less .\\.env",
         "cp .env /tmp/x",
+        # Ni siquiera crearlo desde la plantilla: el .env lo crea el humano.
+        "cp .env.example .env",
+        "Copy-Item .env.example .env",
     ],
 )
 def test_bloquea_comandos_que_tocan_env(comando):
@@ -36,7 +39,6 @@ def test_bloquea_comandos_que_tocan_env(comando):
     "comando",
     [
         "cat .env.example",
-        "cp .env.example .env",
         "uv run pytest",
         "ls .venv",
         "cat .envrc",

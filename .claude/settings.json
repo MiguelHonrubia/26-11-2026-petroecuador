@@ -4,6 +4,8 @@
       "Bash(uv run ruff *)",
       "Bash(uv run pytest)",
       "Bash(uv run pytest *)",
+      "Bash(uv run python -m pytest)",
+      "Bash(uv run python -m pytest *)",
       "Bash(uv run python scripts/cobertura.py)",
       "Bash(uv run python scripts/cobertura.py *)",
       "Bash(git status)",

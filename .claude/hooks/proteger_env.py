@@ -18,9 +18,6 @@ import sys
 # No coincide con `templates.env`, `.venv` ni `.envrc`.
 FICHERO_ENV = re.compile(r"(?<![\w.-])\.env(?![\w-])(?!\.example\b)")
 
-# Comandos que necesita SETUP.md y no leen el contenido del .env.
-COMANDOS_PERMITIDOS = {"cp .env.example .env", "Copy-Item .env.example .env"}
-
 # Campos de cada herramienta que contienen rutas. En Edit/Write no se mira el
 # contenido: un fichero puede mencionar ".env" (p. ej. app/config.py) sin tocarlo.
 CAMPOS_RUTA = ("file_path", "path", "notebook_path", "glob", "pattern")
@@ -30,9 +27,7 @@ HERRAMIENTAS_DE_COMANDO = {"Bash", "PowerShell"}
 def motivo_bloqueo(herramienta: str, entrada: dict) -> str | None:
     """Devuelve el motivo si la llamada toca un .env, o None si se puede ejecutar."""
     if herramienta in HERRAMIENTAS_DE_COMANDO:
-        comando = str(entrada.get("command", "")).strip()
-        if comando in COMANDOS_PERMITIDOS:
-            return None
+        comando = str(entrada.get("command", ""))
         if FICHERO_ENV.search(comando):
             return f"el comando hace referencia a un fichero .env: {comando!r}"
         return None
