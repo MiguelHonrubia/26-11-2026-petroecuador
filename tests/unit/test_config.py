@@ -19,3 +19,11 @@ def test_lee_variables_de_entorno(monkeypatch):
 
     assert settings.app_name == "mi-app"
     assert settings.debug is True
+
+
+def test_debug_no_booleano_cuenta_como_false(monkeypatch):
+    monkeypatch.setenv("DEBUG", "release")
+
+    settings = Settings(_env_file=None)
+
+    assert settings.debug is False

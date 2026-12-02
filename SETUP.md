@@ -19,6 +19,26 @@ Lanza estos comandos **desde el principio pidiendo aprobación para ejecutarlos 
 
 No lo rodees: no cambies `UV_CACHE_DIR`, no muevas cachés al proyecto, no uses `--offline` y no edites `.codex/`.
 
+Antes de empezar, comprueba con el usuario:
+
+1. **Trust:** el proyecto está marcado como de confianza. Si no, Codex no carga `.codex/config.toml` ni `.codex/rules/` y el sandbox usa otros valores.
+2. **Windows:** el perfil de `.codex/config.toml` niega los `.env`, y eso solo funciona con el sandbox `elevated` (o `mxc`). Con `unelevated` el sandbox no admite rutas denegadas y los comandos fallan con "acceso denegado". Si Codex avisa de ello, el usuario debe poner en su `~/.codex/config.toml` (no en el del proyecto):
+
+   ```toml
+   [windows]
+   sandbox = "elevated"
+   ```
+
+3. **En Windows usa `openspec.cmd`**, no `openspec`: en PowerShell `openspec` resuelve a `openspec.ps1`, que la política de ejecución suele bloquear. `openspec.cmd` es el mismo programa y no necesita cambiar nada del sistema.
+
+| Error | Causa | Qué hacer |
+|---|---|---|
+| "Acceso denegado" / "permission denied" en `uv sync`, `uv run`, `openspec`, `npm` | El comando escribe fuera del proyecto o usa la red | Repetirlo pidiendo aprobación para salir del sandbox |
+| Errores de conexión al descargar paquetes o Python | El sandbox no tiene red | Igual: repetir fuera del sandbox |
+| `openspec.ps1` no está firmado / "la ejecución de scripts está deshabilitada" | Política de ejecución de PowerShell | Usar `openspec.cmd`. No pidas `Set-ExecutionPolicy` |
+| Aviso de que el sandbox no admite rutas denegadas | Windows con sandbox `unelevated` | El usuario configura `[windows] sandbox = "elevated"` en `~/.codex/config.toml` (punto 2) |
+| "Una directiva de Control de aplicaciones bloqueó este archivo" | Windows bloquea los `.exe` de `.venv\Scripts` | Usar `python -m` (ya está así en los comandos) |
+
 ## Paso 1 — Preguntar lo mínimo
 
 Pregunta al usuario, en un solo mensaje:
@@ -43,9 +63,7 @@ Ejecuta y comprueba:
 - Si falta **uv**, propone instalarlo con el método oficial (https://docs.astral.sh/uv/getting-started/installation/) y espera confirmación. Después de instalarlo, las terminales ya abiertas pueden no encontrarlo: usa la ruta completa que indique el instalador o avisa al usuario de que abra una terminal nueva.
 - Si falta **Node.js** o su versión es menor de 20.19, para y pide al usuario que lo instale.
 - Si falta **OpenSpec** o su versión es menor de 2.0, propone `npm install -g @fission-ai/openspec@latest` y espera confirmación. Las versiones 1.x usan otros nombres de comandos y no coinciden con `AGENTS.md`.
-- **Windows + PowerShell:** si `openspec --version` falla porque `openspec.ps1` no está firmado o "la ejecución de scripts está deshabilitada", el problema es la política de ejecución de PowerShell, no OpenSpec. Para y ofrece al usuario dos opciones; no elijas tú ni lo rodees por tu cuenta:
-  1. **(Recomendada)** Que el usuario ejecute él, en una terminal de PowerShell normal (sin abrirla como administrador), `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`, y abra una terminal nueva. Así se permiten los scripts locales que instala npm y se sigue exigiendo firma a los descargados de internet. Si la política la gestiona la empresa (GPO), este comando no tiene efecto: usa la opción 2.
-  2. Que el usuario te autorice expresamente a usar `openspec.cmd` en lugar de `openspec` en este paso y en el paso 5.
+- **Windows:** usa `openspec.cmd --version` (y `openspec.cmd` en el paso 5). En PowerShell, `openspec` resuelve a `openspec.ps1`, que la política de ejecución suele bloquear; `openspec.cmd` es el mismo programa. No pidas al usuario cambiar `Set-ExecutionPolicy`.
 - Docker es opcional: si no está, avisa de que solo hará falta para desplegar.
 
 Python no hace falta instalarlo a mano: `uv` descarga la versión correcta en el paso 4.
@@ -78,8 +96,16 @@ En Codex, ejecuta los comandos de `openspec` de este paso fuera del sandbox (ver
 Ejecuta `openspec init` con el id de la herramienta que estás usando tú, más las que haya indicado el usuario en el paso 1, separadas por comas:
 
 ```bash
+# macOS / Linux
 openspec init --tools <ids> --profile core --scope project --no-animation --no-copilot-cloud
 ```
+
+```powershell
+# Windows
+openspec.cmd init --tools <ids> --profile core --scope project --no-animation --no-copilot-cloud
+```
+
+En Windows, usa también `openspec.cmd` en las comprobaciones de abajo (`openspec.cmd list --json`).
 
 | Herramienta | id |
 |---|---|
@@ -102,7 +128,7 @@ Permisos según la herramienta:
 | Herramienta | Ficheros | Qué hacer |
 |---|---|---|
 | Claude Code | `.claude/settings.json` + `.claude/hooks/proteger_env.py` | Nada: se cargan solos. El hook bloquea cualquier herramienta o comando que toque un `.env` (salvo `.env.example`). |
-| Codex | `.codex/config.toml` + `.codex/rules/proyecto.rules` | Codex solo los carga si el proyecto es de confianza: pide al usuario que acepte *trust* al abrirlo. En Windows, el sandbox `unelevated` no admite rutas denegadas: si `codex` avisa de ello, el usuario debe configurar `[windows] sandbox = "mxc"` (o `"elevated"`) en su `~/.codex/config.toml`. Comprueba las reglas con `codex execpolicy check --pretty --rules .codex/rules/proyecto.rules -- git push origin main` (debe decir `prompt`). |
+| Codex | `.codex/config.toml` + `.codex/rules/proyecto.rules` | Codex solo los carga si el proyecto es de confianza: pide al usuario que acepte *trust* al abrirlo. En Windows necesita el sandbox `elevated` (ver "Si eres Codex" al principio). Comprueba las reglas con `codex execpolicy check --pretty --rules .codex/rules/proyecto.rules -- git push origin main` (debe decir `prompt`). |
 | Otras | — | Avisa al usuario de que debe configurar permisos equivalentes en su herramienta (no leer `.env`, pedir permiso antes de instalar paquetes o hacer `git push`). |
 
 Borra la carpeta de la herramienta que el equipo no use (`.claude/` o `.codex/`) solo si el usuario lo confirma.

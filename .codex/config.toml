@@ -2,6 +2,15 @@
 # Codex solo carga este fichero (y .codex/rules/) si el proyecto es de confianza:
 # acepta "trust" al abrirlo por primera vez.
 # Docs: https://developers.openai.com/codex/config-reference
+#
+# WINDOWS: este perfil niega rutas (.env) y eso solo funciona con el sandbox
+# "elevated" (o "mxc"). Con "unelevated" los comandos fallan con "acceso denegado".
+# Cada usuario de Windows pone en SU ~/.codex/config.toml (no aquí):
+#   [windows]
+#   sandbox = "elevated"
+#
+# uv, openspec y npm escriben fuera del proyecto y usan la red: aunque todo esté
+# bien configurado, el agente debe pedir aprobación para ejecutarlos fuera del sandbox.
 
 # Pide aprobación cuando el agente quiera salir del sandbox (instalar, red, push…).
 approval_policy = "on-request"
