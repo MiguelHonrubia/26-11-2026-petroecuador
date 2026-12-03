@@ -1,7 +1,7 @@
 [project]
-name = "nuevo-proyecto"
+name = "petroecuador-productos"
 version = "0.1.0"
-description = "Descripción del proyecto"
+description = "Consulta y alta del catálogo de productos combustibles para el área comercial"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi",

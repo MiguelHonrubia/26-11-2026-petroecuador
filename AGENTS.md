@@ -1,6 +1,6 @@
-# {{NOMBRE_PROYECTO}}
+# petroecuador-productos
 
-{{DESCRIPCION}}
+Consulta y alta del catálogo de productos combustibles para el área comercial
 
 Proyecto pequeño. La prioridad es **funcionar pronto y ser fácil de cambiar**, no ser elegante ni escalar.
 
