@@ -1,6 +1,6 @@
-# {{NOMBRE_PROYECTO}}
+# formacion-petroecuador
 
-{{DESCRIPCION}}
+Proyecto de práctica para la formación en desarrollo con agentes de código y OpenSpec.
 
 Proyecto pequeño. La prioridad es **funcionar pronto y ser fácil de cambiar**, no ser elegante ni escalar.
 
