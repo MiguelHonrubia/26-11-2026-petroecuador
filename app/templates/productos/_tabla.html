@@ -1,0 +1,19 @@
+{% if productos %}
+<table>
+  <thead>
+    <tr><th>Código</th><th>Nombre</th><th>Tipo</th><th>Unidad</th></tr>
+  </thead>
+  <tbody>
+    {% for producto in productos %}
+    <tr>
+      <td>{{ producto.codigo }}</td>
+      <td>{{ producto.nombre }}</td>
+      <td>{{ producto.tipo }}</td>
+      <td>{{ producto.unidad }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% elif not error %}
+<p>No hay productos de este tipo</p>
+{% endif %}
