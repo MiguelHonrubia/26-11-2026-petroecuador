@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% macro marca(campo) %}{% if errores.get(campo) %}aria-invalid="true" aria-describedby="{{ campo }}-error"{% endif %}{% endmacro %}
+{% macro mensaje(campo) %}{% if errores.get(campo) %}<small id="{{ campo }}-error">{{ errores[campo] }}</small>{% endif %}{% endmacro %}
+
+{% block titulo %}Nuevo producto · {{ app_name }}{% endblock %}
+
+{% block contenido %}
+<h1>Nuevo producto</h1>
+<form method="post" action="/productos/nuevo">
+  <label for="codigo">Código
+    <input id="codigo" name="codigo" value="{{ valores.get('codigo', '') }}" placeholder="GAS-001" {{ marca('codigo') }}>
+    {{ mensaje('codigo') }}
+  </label>
+  <label for="nombre">Nombre
+    <input id="nombre" name="nombre" value="{{ valores.get('nombre', '') }}" {{ marca('nombre') }}>
+    {{ mensaje('nombre') }}
+  </label>
+  <label for="tipo">Tipo
+    <select id="tipo" name="tipo" {{ marca('tipo') }}>
+      <option value="">Elige un tipo</option>
+      {% for opcion in tipos %}
+      <option value="{{ opcion }}" {% if opcion == valores.get('tipo') %}selected{% endif %}>{{ opcion }}</option>
+      {% endfor %}
+    </select>
+    {{ mensaje('tipo') }}
+  </label>
+  <label for="unidad">Unidad
+    <select id="unidad" name="unidad" {{ marca('unidad') }}>
+      <option value="">Elige una unidad</option>
+      {% for opcion in unidades %}
+      <option value="{{ opcion }}" {% if opcion == valores.get('unidad') %}selected{% endif %}>{{ opcion }}</option>
+      {% endfor %}
+    </select>
+    {{ mensaje('unidad') }}
+  </label>
+  <button type="submit">Dar de alta</button>
+</form>
+<p><a href="/productos">Volver al listado</a></p>
+{% endblock %}

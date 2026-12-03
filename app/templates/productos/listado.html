@@ -4,6 +4,7 @@
 
 {% block contenido %}
 <h1>Productos combustibles</h1>
+<p><a href="/productos/nuevo" role="button">Nuevo producto</a></p>
 <form method="get" action="/productos" hx-get="/productos" hx-trigger="change" hx-target="#tabla-productos">
   <label for="tipo">Tipo
     <select id="tipo" name="tipo" {% if error %}aria-invalid="true" aria-describedby="tipo-error"{% endif %}>

@@ -6,8 +6,13 @@
   <tbody>
     {% for producto in productos %}
     <tr>
+      {% if producto.codigo == nuevo %}
+      <td><mark>{{ producto.codigo }}</mark></td>
+      <td><mark>{{ producto.nombre }}</mark></td>
+      {% else %}
       <td>{{ producto.codigo }}</td>
       <td>{{ producto.nombre }}</td>
+      {% endif %}
       <td>{{ producto.tipo }}</td>
       <td>{{ producto.unidad }}</td>
     </tr>

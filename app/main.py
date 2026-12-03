@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app import productos, web
 from app.config import settings
+from app.errores import errores_por_campo
 
 
 @asynccontextmanager
@@ -28,23 +29,29 @@ def es_api(request: Request) -> bool:
     return request.url.path.startswith("/api/")
 
 
-def detalle_de_error(error: dict) -> str:
-    if error["type"] == "enum":
-        return "Valor fuera del catálogo"
-    return error["msg"]
-
-
 @app.exception_handler(RequestValidationError)
 async def error_de_validacion(request: Request, exc: RequestValidationError) -> Response:
     if not es_api(request):
         return await request_validation_exception_handler(request, exc)
-    errores = [
-        {"campo": str(error["loc"][-1]), "detalle": detalle_de_error(error)}
-        for error in exc.errors()
-    ]
     return JSONResponse(
         status_code=422,
-        content={"codigo": "VALIDACION", "mensaje": "Los datos no son válidos", "errores": errores},
+        content={
+            "codigo": "VALIDACION",
+            "mensaje": "Los datos no son válidos",
+            "errores": errores_por_campo(exc.errors()),
+        },
+    )
+
+
+@app.exception_handler(productos.ProductoDuplicado)
+async def error_duplicado(request: Request, exc: productos.ProductoDuplicado) -> Response:
+    return JSONResponse(
+        status_code=409,
+        content={
+            "codigo": "DUPLICADO",
+            "mensaje": productos.MENSAJE_DUPLICADO,
+            "errores": [{"campo": "codigo", "detalle": productos.MENSAJE_DUPLICADO}],
+        },
     )
 
 
