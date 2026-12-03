@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block titulo %}Nuevo producto · {{ app_name }}{% endblock %}
+
+{% block contenido %}
+{# La validación la hace el servidor (ProductoNuevo): aquí solo se muestran sus errores. #}
+{% macro invalido(campo) %}{% if campo in errores %}aria-invalid="true" aria-describedby="{{ campo }}-error"{% endif %}{% endmacro %}
+{% macro mensaje(campo) %}{% if campo in errores %}<small id="{{ campo }}-error">{{ errores[campo] }}</small>{% endif %}{% endmacro %}
+
+<h1>Nuevo producto</h1>
+<form method="post" action="/productos/nuevo">
+  <label for="codigo">Código</label>
+  <input id="codigo" name="codigo" value="{{ valores.codigo }}" placeholder="GAS-001" {{ invalido("codigo") }}>
+  {{ mensaje("codigo") }}
+
+  <label for="nombre">Nombre</label>
+  <input id="nombre" name="nombre" value="{{ valores.nombre }}" {{ invalido("nombre") }}>
+  {{ mensaje("nombre") }}
+
+  <label for="tipo">Tipo</label>
+  <select id="tipo" name="tipo" {{ invalido("tipo") }}>
+    <option value="">Elige un tipo</option>
+    {% for opcion in tipos %}
+    <option value="{{ opcion }}" {% if opcion == valores.tipo %}selected{% endif %}>{{ opcion }}</option>
+    {% endfor %}
+  </select>
+  {{ mensaje("tipo") }}
+
+  <label for="unidad">Unidad</label>
+  <select id="unidad" name="unidad" {{ invalido("unidad") }}>
+    <option value="">Elige una unidad</option>
+    {% for opcion in unidades %}
+    <option value="{{ opcion }}" {% if opcion == valores.unidad %}selected{% endif %}>{{ opcion }}</option>
+    {% endfor %}
+  </select>
+  {{ mensaje("unidad") }}
+
+  <button type="submit">Dar de alta</button>
+</form>
+<p><a href="/productos">Volver al listado</a></p>
+{% endblock %}

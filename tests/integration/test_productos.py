@@ -6,7 +6,15 @@ from fastapi.testclient import TestClient
 
 from app import productos
 from app.main import app
-from app.productos import Tipo, conectar, inicializar_bd, listar_productos
+from app.productos import (
+    CodigoDuplicado,
+    ProductoNuevo,
+    Tipo,
+    conectar,
+    crear_producto,
+    inicializar_bd,
+    listar_productos,
+)
 
 
 @pytest.fixture
@@ -221,3 +229,173 @@ def test_pagina_tipo_invalido_devuelve_422_con_mensaje(client):
     assert 'aria-invalid="true"' in response.text
     assert "<table>" not in response.text
     assert "No hay productos de este tipo" not in response.text
+
+
+# --- Alta: lógica ---
+
+DSL_002 = {"codigo": "DSL-002", "nombre": "Diésel industrial", "tipo": "DIESEL", "unidad": "BARRIL"}
+
+
+def test_crear_producto_lo_guarda_activo_y_en_su_posicion(client):
+    creado = crear_producto(ProductoNuevo(**DSL_002))
+
+    assert creado.activo is True
+    assert codigos(listar_productos()) == ["DSL-001", "DSL-002", "GAS-001", "GLP-001"]
+
+
+def test_crear_producto_duplicado_lanza_error_y_no_cambia_nada(client):
+    with pytest.raises(CodigoDuplicado):
+        crear_producto(ProductoNuevo(**(DSL_002 | {"codigo": "GAS-001"})))
+
+    assert codigos(listar_productos()) == ["DSL-001", "GAS-001", "GLP-001"]
+    assert listar_productos(Tipo.GASOLINA)[0].nombre == "Gasolina extra"
+
+
+# --- Alta: API ---
+
+
+def test_api_alta_valida_devuelve_201_y_aparece_en_su_posicion(client):
+    response = client.post("/api/productos", json=DSL_002)
+
+    assert response.status_code == 201
+    assert response.json() == DSL_002 | {"activo": True}
+    listado = client.get("/api/productos").json()
+    assert [producto["codigo"] for producto in listado] == [
+        "DSL-001",
+        "DSL-002",
+        "GAS-001",
+        "GLP-001",
+    ]
+
+
+@pytest.mark.parametrize(
+    "cambios, campo",
+    [
+        ({"codigo": "dsl-2"}, "codigo"),
+        ({"tipo": "CARBON"}, "tipo"),
+        ({"unidad": "LITRO"}, "unidad"),
+        ({"nombre": ""}, "nombre"),
+        ({"nombre": "x" * 101}, "nombre"),
+        ({"tipo": "GLP", "unidad": "GALON"}, "unidad"),
+        ({"tipo": "DIESEL", "unidad": "KG"}, "unidad"),
+    ],
+)
+def test_api_alta_invalida_devuelve_422_con_el_error_en_el_campo(client, cambios, campo):
+    response = client.post("/api/productos", json=DSL_002 | cambios)
+
+    assert response.status_code == 422
+    cuerpo = response.json()
+    assert cuerpo["codigo"] == "VALIDACION"
+    assert [error["campo"] for error in cuerpo["errores"]] == [campo]
+    assert contar_productos() == 3
+
+
+def test_api_alta_sin_campo_obligatorio_devuelve_422(client):
+    datos = dict(DSL_002)
+    del datos["unidad"]
+
+    response = client.post("/api/productos", json=datos)
+
+    assert response.status_code == 422
+    assert response.json()["errores"] == [{"campo": "unidad", "detalle": "Campo obligatorio"}]
+
+
+def test_api_alta_con_codigo_duplicado_devuelve_409_y_no_cambia_el_listado(client):
+    antes = client.get("/api/productos").json()
+
+    response = client.post("/api/productos", json=DSL_002 | {"codigo": "GAS-001"})
+
+    assert response.status_code == 409
+    assert response.json() == {
+        "codigo": "DUPLICADO",
+        "mensaje": "El registro ya existe",
+        "errores": [{"campo": "codigo", "detalle": "Ya existe un producto con el código GAS-001"}],
+    }
+    assert client.get("/api/productos").json() == antes
+
+
+# --- Alta: páginas ---
+
+
+def test_el_listado_tiene_el_boton_nuevo_producto(client):
+    html = client.get("/productos").text
+
+    assert '<a href="/productos/nuevo" role="button">Nuevo producto</a>' in html
+
+
+def test_formulario_de_alta_vacio(client):
+    response = client.get("/productos/nuevo")
+
+    assert response.status_code == 200
+    html = response.text
+    assert '<form method="post" action="/productos/nuevo">' in html
+    for campo in ("codigo", "nombre"):
+        assert f'<input id="{campo}" name="{campo}" value=""' in html
+    for campo in ("tipo", "unidad"):
+        assert f'<select id="{campo}" name="{campo}"' in html
+    assert '<option value="JET_FUEL"' in html
+    assert '<option value="BARRIL"' in html
+    assert 'aria-invalid="true"' not in html
+
+
+def test_formulario_alta_correcta_redirige_303_al_listado(client):
+    response = client.post("/productos/nuevo", data=DSL_002, follow_redirects=False)
+
+    assert response.status_code == 303
+    assert response.headers["location"] == "/productos?nuevo=DSL-002"
+    assert contar_productos() == 4
+
+
+def test_formulario_codigo_duplicado_vuelve_a_mostrar_el_formulario(client):
+    datos = DSL_002 | {"codigo": "GAS-001", "nombre": "Mi <b>gasolina</b>"}
+
+    response = client.post("/productos/nuevo", data=datos)
+
+    assert response.status_code == 422
+    html = response.text
+    assert 'value="GAS-001" placeholder="GAS-001" aria-invalid="true"' in html
+    assert '<small id="codigo-error">Ya existe un producto con el código GAS-001</small>' in html
+    assert 'value="Mi &lt;b&gt;gasolina&lt;/b&gt;"' in html  # lo escrito, escapado
+    assert '<option value="BARRIL" selected>' in html
+    assert contar_productos() == 3
+
+
+def test_formulario_glp_en_galon_marca_la_unidad(client):
+    datos = DSL_002 | {"codigo": "GLP-002", "tipo": "GLP", "unidad": "GALON"}
+
+    response = client.post("/productos/nuevo", data=datos)
+
+    assert response.status_code == 422
+    html = response.text
+    assert '<select id="unidad" name="unidad" aria-invalid="true"' in html
+    assert '<small id="unidad-error">GLP solo se mide en KG</small>' in html
+    assert '<option value="GLP" selected>' in html
+    assert 'id="codigo" name="codigo" value="GLP-002" placeholder="GAS-001" >' in html
+    assert contar_productos() == 3
+
+
+def test_formulario_vacio_marca_todos_los_campos(client):
+    response = client.post("/productos/nuevo", data={})
+
+    assert response.status_code == 422
+    for campo in ("codigo", "nombre", "tipo", "unidad"):
+        assert f'<small id="{campo}-error">' in response.text
+
+
+def test_del_formulario_al_listado_con_el_nuevo_resaltado(client):
+    response = client.post("/productos/nuevo", data=DSL_002)  # sigue la redirección
+
+    assert response.status_code == 200
+    assert str(response.url).endswith("/productos?nuevo=DSL-002")
+    html = response.text
+    assert html.count("<tr>") == 5  # cabecera + cuatro productos
+    assert "<td><mark>DSL-002</mark></td>" in html
+    assert "<td><mark>Diésel industrial</mark></td>" in html
+    assert html.count("<mark>") == 4  # solo la fila nueva
+
+
+def test_nuevo_con_codigo_inexistente_no_falla(client):
+    response = client.get("/productos", params={"nuevo": "XXX-999"})
+
+    assert response.status_code == 200
+    assert "<mark>" not in response.text
