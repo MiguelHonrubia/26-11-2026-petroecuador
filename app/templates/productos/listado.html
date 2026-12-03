@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block titulo %}Productos combustibles · {{ app_name }}{% endblock %}
+
+{% block contenido %}
+<h1>Productos combustibles</h1>
+<form method="get" action="/productos" hx-get="/productos" hx-trigger="change" hx-target="#tabla-productos">
+  <label for="tipo">Tipo
+    <select id="tipo" name="tipo" {% if error %}aria-invalid="true" aria-describedby="tipo-error"{% endif %}>
+      <option value="">Todos</option>
+      {% for opcion in tipos %}
+      <option value="{{ opcion }}" {% if opcion == tipo %}selected{% endif %}>{{ opcion }}</option>
+      {% endfor %}
+    </select>
+    {% if error %}<small id="tipo-error">{{ error }}</small>{% endif %}
+  </label>
+  <noscript><button type="submit">Filtrar</button></noscript>
+</form>
+<div id="tabla-productos">
+  {% if not error %}{% include "productos/_tabla.html" %}{% endif %}
+</div>
+{% endblock %}

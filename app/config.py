@@ -9,6 +9,7 @@ class Settings(BaseSettings):
 
     app_name: str = "nuevo-proyecto"
     debug: bool = False
+    database_path: str = "productos.db"
 
     @field_validator("debug", mode="before")
     @classmethod
